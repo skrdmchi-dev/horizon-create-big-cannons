@@ -66,7 +66,7 @@ def build_state_props(raw_props):
             defaults[k] = "false"
         elif all(v.isdigit() for v in vals):
             nums = sorted(int(v) for v in vals)
-            state_props[k] = {"type": "int", "min": nums[0], "max": nums[-1]}
+            state_props[k] = {"type": "enum", "values": [str(n) for n in nums]}
             defaults[k] = str(nums[0])
         else:
             state_props[k] = {"type": "enum", "values": vals}
