@@ -1,0 +1,31 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "map_color": 6,
+    "hardness": 3.5,
+    "explosion_resistance": 5.0,
+    "requires_tool": true,
+    "sounds": "minecraft:metal",
+    "occludes": false
+  },
+  "state_properties": {
+    "attached": {
+      "type": "boolean"
+    },
+    "facing": {
+      "type": "enum",
+      "values": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ]
+    }
+  },
+  "default_state": {
+    "attached": "false",
+    "facing": "north"
+  }
+}

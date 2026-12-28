@@ -1,0 +1,36 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "map_color": 29,
+    "hardness": 8.0,
+    "explosion_resistance": 12.0,
+    "requires_tool": true,
+    "sounds": "minecraft:netherite_block",
+    "occludes": false
+  },
+  "state_properties": {
+    "facing": {
+      "type": "enum",
+      "values": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ]
+    },
+    "open": {
+      "type": "enum",
+      "values": [
+        "closed",
+        "open",
+        "partial"
+      ]
+    }
+  },
+  "default_state": {
+    "facing": "north",
+    "open": "closed"
+  }
+}

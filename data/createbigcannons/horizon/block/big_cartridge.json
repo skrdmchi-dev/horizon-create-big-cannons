@@ -1,0 +1,35 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "map_color": 6,
+    "hardness": 3.5,
+    "explosion_resistance": 5.0,
+    "requires_tool": true,
+    "sounds": "minecraft:metal",
+    "occludes": false
+  },
+  "state_properties": {
+    "damp": {
+      "type": "boolean"
+    },
+    "facing": {
+      "type": "enum",
+      "values": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ]
+    },
+    "filled": {
+      "type": "boolean"
+    }
+  },
+  "default_state": {
+    "damp": "false",
+    "facing": "north",
+    "filled": "false"
+  }
+}

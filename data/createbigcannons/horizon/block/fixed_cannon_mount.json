@@ -1,0 +1,45 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "map_color": 6,
+    "hardness": 3.5,
+    "explosion_resistance": 5.0,
+    "requires_tool": true,
+    "sounds": "minecraft:metal",
+    "occludes": false
+  },
+  "state_properties": {
+    "assembly_powered": {
+      "type": "boolean"
+    },
+    "facing": {
+      "type": "enum",
+      "values": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ]
+    },
+    "fire_powered": {
+      "type": "boolean"
+    },
+    "rotation": {
+      "type": "enum",
+      "values": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ]
+    }
+  },
+  "default_state": {
+    "assembly_powered": "false",
+    "facing": "north",
+    "fire_powered": "false",
+    "rotation": "north"
+  }
+}
