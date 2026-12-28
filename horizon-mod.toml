@@ -1,4 +1,4 @@
-id = "createbigcannons"
+﻿id = "createbigcannons"
 name = "Create Big Cannons"
 version = "0.1.0"
 description = "Create Big Cannons port for Horizon, connecting to physblock API (MIT code/data, art from original Modrinth jar)"
@@ -7,15 +7,15 @@ license = "MIT"
 api = "0.2"
 side = "both"
 capabilities = ["registries"]
-namespaces = ["createbigcannons"]
 
 [dependencies]
 physblock = "^0.1"
 
 [[jar]]
-name = "Create Big Cannons"
-url = "https://cdn.modrinth.com/data/GWp4jCJj/versions/bOiDu0LS/createbigcannons-5.11.7%2Bmc.1.21.1.jar"
+id = "createbigcannons"
+version = "5.11.7"
 sha512 = "24f414dfbb973a0f4d9c9b2aa059edc7bed4d23b4f39eb1f7d23a1d6b437e3b5d64cca6e4b85ff7eb2815743fa711d54ad652bffe96d1eb1234544716006440d"
+url = "https://cdn.modrinth.com/data/GWp4jCJj/versions/bOiDu0LS/createbigcannons-5.11.7%2Bmc.1.21.1.jar"
 take = ["assets/createbigcannons"]
 
 [native]
