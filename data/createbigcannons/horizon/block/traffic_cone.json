@@ -4,7 +4,7 @@
     "map_color": 15,
     "hardness": 0.5,
     "explosion_resistance": 0.5,
-    "sounds": "minecraft:wool",
+    "sounds": "minecraft:white_wool",
     "occludes": false
   },
   "state_properties": {
