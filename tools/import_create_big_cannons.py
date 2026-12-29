@@ -6,11 +6,11 @@ License compliance (Create-Big-Cannons/LICENSE.md):
 Only Horizon data JSONs, thin item-model wrappers (assets/createbigcannons/items/*.json),
 MIT lang files, MIT recipes, MIT loot tables, and MIT tags are generated.
 """
-import json, shutil
+import json, os, shutil
 from pathlib import Path
 
-SRC = Path(r"C:\Users\skrdm\Downloads\create mod on horizon\addon-sources\Create-Big-Cannons")
-REPO = Path(r"C:\Users\skrdm\Downloads\create mod on horizon\addon-repos\horizon-create-big-cannons")
+REPO = Path(__file__).resolve().parent.parent
+SRC = Path(os.environ.get("CBC_SRC", str(REPO.parent.parent / "addon-sources" / "Create-Big-Cannons")))
 
 FLUID_BLOCKS = {"molten_bronze", "molten_cast_iron", "molten_nethersteel", "molten_steel"}
 
