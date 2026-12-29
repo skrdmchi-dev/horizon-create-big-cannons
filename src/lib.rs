@@ -65,8 +65,6 @@ const UNBORED_TO_BORED: &[(&str, &str)] = &[
     ("unbored_bronze_autocannon_barrel", "bronze_autocannon_barrel"),
     ("unbored_bronze_autocannon_breech", "bronze_autocannon_breech"),
     ("unbored_bronze_autocannon_recoil_spring", "bronze_autocannon_recoil_spring"),
-    ("unbored_steel_cannon_barrel", "steel_cannon_barrel"),
-    ("unbored_steel_cannon_chamber", "steel_cannon_chamber"),
     ("unbored_steel_sliding_breech", "steel_sliding_breech"),
     ("unbored_steel_screw_breech", "steel_screw_breech"),
     ("unbored_steel_autocannon_barrel", "steel_autocannon_barrel"),
