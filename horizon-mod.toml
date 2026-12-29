@@ -1,4 +1,4 @@
-﻿id = "createbigcannons"
+id = "createbigcannons"
 name = "Create Big Cannons"
 version = "0.1.0"
 description = "Create Big Cannons port for Horizon, connecting to physblock API (MIT code/data, art from original Modrinth jar)"
