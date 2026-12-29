@@ -5,13 +5,28 @@ mod cannon;
 
 use cannon::{FX, Fx, ShellKind};
 use mod_api::{
-    BlockPart, BlockState, BlockUpdateFlags, Direction, Hooks, HostSide, Identifier,
-    InteractionResult, ItemStack, LevelHost, LevelTickPreEvent, LivingRef, Registrar,
-    RegistrationContext, ServerHost, SoundSource, StateForPlacementEvent, Text, UseItemOnEvent,
-    UseWithoutItemEvent,
+    BlockEntityPart, BlockPart, BlockState, BlockUpdateFlags, Direction, Hooks, HostSide,
+    Identifier, InteractionResult, ItemStack, LevelHost, LevelTickPreEvent, LivingRef,
+    ParticleOptions, Registrar, RegistrationContext, ServerHost, SoundSource,
+    StateForPlacementEvent, Text, UseItemOnEvent, UseWithoutItemEvent,
 };
 use physblock::api as pb;
 use physblock::api::kinetics::{Cog, KineticBlock};
+
+const CAST_MOULDS: &[&str] = &[
+    "very_small_cast_mould",
+    "small_cast_mould",
+    "medium_cast_mould",
+    "large_cast_mould",
+    "very_large_cast_mould",
+    "cannon_end_cast_mould",
+    "sliding_breech_cast_mould",
+    "screw_breech_cast_mould",
+    "autocannon_breech_cast_mould",
+    "autocannon_recoil_spring_cast_mould",
+    "autocannon_barrel_cast_mould",
+    "casting_sand",
+];
 
 const BIG_BREECHES: &[&str] = &[
     "cast_iron_sliding_breech",
@@ -264,8 +279,12 @@ impl BlockPart for BigBreech {
             };
             let shell = load.shell.unwrap();
             let charges = load.charges.max(1);
-            cannon::fire(host, &dim, level, c.pos, &facing, shell, charges);
-            let _ = player.action_bar(host, Text::literal(format!("Fired {} ({charges} charge(s))!", shell.label())));
+            let aim = cannon::fire(host, &dim, level, c.pos, &facing, shell, charges);
+            let msg = match aim {
+                Some(a) => format!("Fired {} ({charges} charge(s), pitch {:+.0}°, yaw {:+.0}°)!", shell.label(), a.pitch_deg, a.yaw_deg),
+                None => format!("Fired {} ({charges} charge(s))!", shell.label()),
+            };
+            let _ = player.action_bar(host, Text::literal(msg));
             return Some(InteractionResult::Success);
         }
 
@@ -284,8 +303,12 @@ impl BlockPart for BigBreech {
             if let Some(load) = cannon::clear_load(&dim, e.click.pos).filter(|l| l.shell.is_some()) {
                 let shell = load.shell.unwrap();
                 let charges = load.charges.max(1);
-                cannon::fire(host, &dim, level, e.click.pos, &facing, shell, charges);
-                let _ = player.action_bar(host, Text::literal(format!("Fired {}!", shell.label())));
+                let aim = cannon::fire(host, &dim, level, e.click.pos, &facing, shell, charges);
+                let msg = match aim {
+                    Some(a) => format!("Fired {} (pitch {:+.0}°, yaw {:+.0}°)!", shell.label(), a.pitch_deg, a.yaw_deg),
+                    None => format!("Fired {}!", shell.label()),
+                };
+                let _ = player.action_bar(host, Text::literal(msg));
                 return Some(InteractionResult::Success);
             }
         }
@@ -347,6 +370,166 @@ impl BlockPart for AutocannonBreech {
     }
 }
 
+struct CannonMountBe;
+
+#[mod_api::horizon_part]
+impl BlockPart for CannonMountBe {
+    fn state_for_placement(&self, level: &dyn LevelHost, e: &mut StateForPlacementEvent<'_>) -> Option<Option<BlockState>> {
+        place_facing(level, e, true)
+    }
+
+    fn use_item_on(&self, host: &mut dyn ServerHost, e: &mut UseItemOnEvent<'_>) -> Option<InteractionResult> {
+        let held = e.click.stack?.item().id(&*host).to_string();
+        if !matches!(held.as_str(), "create:wrench" | "createbigcannons:cannon_crafting_wand") {
+            return None;
+        }
+        let player = host.player(e.click.player)?;
+        let level = player.entity().level(&*host)?;
+        let dim = level.dimension().id(&*host)?.as_str().to_owned();
+        let step = if player.entity().is_shift_key_down(&*host) == Some(true) { -5.0 } else { 5.0 };
+        let aim = cannon::with_mount(&dim, e.click.pos, |a| {
+            a.pitch_deg = (a.pitch_deg + step).clamp(-30.0, 60.0);
+            *a
+        });
+        let at = [e.click.pos[0] as f64 + 0.5, e.click.pos[1] as f64 + 0.5, e.click.pos[2] as f64 + 0.5];
+        pb::play_sound(host, level, "minecraft:block.iron_trapdoor.close", at, SoundSource::Blocks, 0.5, 1.3);
+        let _ = player.action_bar(host, Text::literal(format!("Cannon Mount: pitch {:+.0}°, yaw {:+.0}°", aim.pitch_deg, aim.yaw_deg)));
+        Some(InteractionResult::Success)
+    }
+
+    fn use_without_item(&self, host: &mut dyn ServerHost, e: &mut UseWithoutItemEvent<'_>) -> Option<InteractionResult> {
+        let player = host.player(e.click.player)?;
+        let level = player.entity().level(&*host)?;
+        let dim = level.dimension().id(&*host)?.as_str().to_owned();
+        let aim = cannon::with_mount(&dim, e.click.pos, |a| *a);
+        let _ = player.action_bar(host, Text::literal(format!("Cannon Mount: pitch {:+.0}°, yaw {:+.0}° (drive kinetically or wrench to aim)", aim.pitch_deg, aim.yaw_deg)));
+        Some(InteractionResult::Success)
+    }
+}
+
+#[mod_api::horizon_part]
+impl BlockEntityPart for CannonMountBe {
+    fn block_entity_tick(&self, host: &mut dyn ServerHost, e: &mut mod_api::BlockEntityTickEvent<'_>) {
+        *e.reply = mod_api::BlockEntityTickReply::Unchanged;
+        let dim = host.dimension().to_owned();
+        let pitch_rpm = pb::kinetics::speed_in(&dim, e.pos) as f64;
+        let below = [e.pos[0], e.pos[1] - 1, e.pos[2]];
+        let yaw_rpm = if let Some(level) = pb::level_of(&*host, &dim)
+            && level
+                .block_state(&*host, below)
+                .and_then(|b| host.block_state_string(b))
+                .is_some_and(|s| pb::State::new(&s).id() == "createbigcannons:yaw_controller")
+        {
+            pb::kinetics::speed_in(&dim, below) as f64
+        } else {
+            0.0
+        };
+        if pitch_rpm.abs() > 0.01 || yaw_rpm.abs() > 0.01 {
+            cannon::with_mount(&dim, e.pos, |a| {
+                a.pitch_deg = (a.pitch_deg + pitch_rpm * 0.06).clamp(-30.0, 60.0);
+                a.yaw_deg = (a.yaw_deg + yaw_rpm * 0.1).rem_euclid(360.0);
+            });
+        }
+    }
+}
+
+struct YawControllerPart;
+
+#[mod_api::horizon_part]
+impl BlockPart for YawControllerPart {
+    fn use_item_on(&self, host: &mut dyn ServerHost, e: &mut UseItemOnEvent<'_>) -> Option<InteractionResult> {
+        let held = e.click.stack?.item().id(&*host).to_string();
+        if !matches!(held.as_str(), "create:wrench" | "createbigcannons:cannon_crafting_wand") {
+            return None;
+        }
+        let player = host.player(e.click.player)?;
+        let level = player.entity().level(&*host)?;
+        let dim = level.dimension().id(&*host)?.as_str().to_owned();
+        let mount_pos = [e.click.pos[0], e.click.pos[1] + 1, e.click.pos[2]];
+        let step = if player.entity().is_shift_key_down(&*host) == Some(true) { -15.0 } else { 15.0 };
+        let aim = cannon::with_mount(&dim, mount_pos, |a| {
+            a.yaw_deg = (a.yaw_deg + step).rem_euclid(360.0);
+            *a
+        });
+        let at = [e.click.pos[0] as f64 + 0.5, e.click.pos[1] as f64 + 0.5, e.click.pos[2] as f64 + 0.5];
+        pb::play_sound(host, level, "minecraft:block.iron_trapdoor.close", at, SoundSource::Blocks, 0.5, 1.1);
+        let _ = player.action_bar(host, Text::literal(format!("Yaw Controller: yaw {:+.0}°, pitch {:+.0}°", aim.yaw_deg, aim.pitch_deg)));
+        Some(InteractionResult::Success)
+    }
+}
+
+struct CastMouldPart(&'static str);
+
+fn cast_output(mould: &str, metal: &str) -> &'static str {
+    match (mould, metal) {
+        ("autocannon_barrel_cast_mould", "cast_iron") => "unbored_cast_iron_autocannon_barrel",
+        ("autocannon_barrel_cast_mould", "bronze") => "unbored_bronze_autocannon_barrel",
+        ("autocannon_barrel_cast_mould", _) => "unbored_steel_autocannon_barrel",
+        ("autocannon_breech_cast_mould", "cast_iron") => "unbored_cast_iron_autocannon_breech",
+        ("autocannon_breech_cast_mould", "bronze") => "unbored_bronze_autocannon_breech",
+        ("autocannon_breech_cast_mould", _) => "unbored_steel_autocannon_breech",
+        ("autocannon_recoil_spring_cast_mould", "cast_iron") => "unbored_cast_iron_autocannon_recoil_spring",
+        ("autocannon_recoil_spring_cast_mould", "bronze") => "unbored_bronze_autocannon_recoil_spring",
+        ("autocannon_recoil_spring_cast_mould", _) => "unbored_steel_autocannon_recoil_spring",
+        ("sliding_breech_cast_mould", "cast_iron") => "unbored_cast_iron_sliding_breech",
+        ("sliding_breech_cast_mould", "bronze") => "unbored_bronze_sliding_breech",
+        ("sliding_breech_cast_mould", _) => "unbored_steel_sliding_breech",
+        ("screw_breech_cast_mould", "nethersteel") => "unbored_nethersteel_screw_breech",
+        ("screw_breech_cast_mould", _) => "unbored_steel_screw_breech",
+        ("cannon_end_cast_mould", "bronze") => "bronze_cannon_end",
+        ("cannon_end_cast_mould", _) => "cast_iron_cannon_end",
+        ("large_cast_mould" | "very_large_cast_mould", "bronze") => "unbored_bronze_cannon_chamber",
+        ("large_cast_mould" | "very_large_cast_mould", "steel") => "steel_cannon_chamber",
+        ("large_cast_mould" | "very_large_cast_mould", "nethersteel") => "nethersteel_cannon_chamber",
+        ("large_cast_mould" | "very_large_cast_mould", _) => "unbored_cast_iron_cannon_chamber",
+        (_, "bronze") => "unbored_bronze_cannon_barrel",
+        (_, "steel") => "steel_cannon_barrel",
+        (_, "nethersteel") => "nethersteel_cannon_barrel",
+        (_, _) => "unbored_cast_iron_cannon_barrel",
+    }
+}
+
+#[mod_api::horizon_part]
+impl BlockPart for CastMouldPart {
+    fn use_item_on(&self, host: &mut dyn ServerHost, e: &mut UseItemOnEvent<'_>) -> Option<InteractionResult> {
+        let held = e.click.stack?.clone();
+        let held_id = held.item().id(&*host).to_string();
+        let metal = match held_id.as_str() {
+            "createbigcannons:molten_cast_iron_bucket" => "cast_iron",
+            "createbigcannons:molten_bronze_bucket" => "bronze",
+            "createbigcannons:molten_steel_bucket" => "steel",
+            "createbigcannons:molten_nethersteel_bucket" => "nethersteel",
+            _ => return None,
+        };
+        let player = host.player(e.click.player)?;
+        if player.may_build(&*host) != Some(true) {
+            return Some(InteractionResult::Fail);
+        }
+        let level = player.entity().level(&*host)?;
+        let out_name = cast_output(self.0, metal);
+        let target = format!("createbigcannons:{out_name}[facing=up]");
+        let id = host
+            .block_state_id(&target)
+            .or_else(|| host.block_state_id(&format!("createbigcannons:{out_name}")))?;
+        let _ = level.set_block(host, e.click.pos, id, BlockUpdateFlags::CLIENTS | BlockUpdateFlags::NEIGHBORS);
+        if !player.is_creative(&*host).unwrap_or(false)
+            && let Ok(bident) = Identifier::parse("minecraft:bucket")
+            && let Some(bkey) = host.item_key(&bident)
+            && let Some(empty) = ItemStack::new(bkey, 1)
+        {
+            let _ = LivingRef::new(player.entity()).set_hand_item(host, e.click.hand, Some(empty));
+        }
+        let at = [e.click.pos[0] as f64 + 0.5, e.click.pos[1] as f64 + 0.7, e.click.pos[2] as f64 + 0.5];
+        pb::play_sound(host, level, "minecraft:item.bucket.empty_lava", at, SoundSource::Blocks, 0.9, 0.9);
+        if let Some(fx) = FX.get() {
+            let _ = level.send_particles(host, &ParticleOptions::simple(fx.flame), None, at, [0.25; 3], 0.03, 10);
+            let _ = level.send_particles(host, &ParticleOptions::simple(fx.smoke), None, at, [0.25; 3], 0.04, 8);
+        }
+        let _ = player.action_bar(host, Text::literal(format!("Cast {} from molten {}!", out_name.replace('_', " "), metal.replace('_', " "))));
+        Some(InteractionResult::Success)
+    }
+}
+
 #[derive(Default)]
 struct CreateBigCannons;
 
@@ -361,21 +544,36 @@ impl Hooks for CreateBigCannons {
             splash: r.particle_key("minecraft:splash"),
         });
 
-        // 1. Kinetic machines & mounts via physblock::api::kinetics
-        for (id, impact, cog) in [
-            ("createbigcannons:cannon_mount", 8.0, Cog::None),
-            ("createbigcannons:fixed_cannon_mount", 4.0, Cog::None),
-            ("createbigcannons:yaw_controller", 8.0, Cog::Large),
-            ("createbigcannons:cannon_loader", 4.0, Cog::None),
-            ("createbigcannons:cannon_drill", 8.0, Cog::None),
-            ("createbigcannons:cannon_builder", 4.0, Cog::None),
+        // 1. Kinetic machines & motorized mounts via physblock::api::kinetics
+        let mount_be = KineticBlock::new("createbigcannons:cannon_mount")
+            .stress_impact(8.0)
+            .register(r);
+        let _ = r.block_entity_part(&mount_be, CannonMountBe);
+        pb::wrench::allow("createbigcannons:cannon_mount");
+
+        KineticBlock::new("createbigcannons:yaw_controller")
+            .stress_impact(8.0)
+            .cog(Cog::Large)
+            .register(r);
+        let yc_key = r.block_key("createbigcannons:yaw_controller");
+        r.block_part(yc_key, YawControllerPart);
+        pb::wrench::allow("createbigcannons:yaw_controller");
+
+        for (id, impact) in [
+            ("createbigcannons:fixed_cannon_mount", 4.0),
+            ("createbigcannons:cannon_loader", 4.0),
+            ("createbigcannons:cannon_drill", 8.0),
+            ("createbigcannons:cannon_builder", 4.0),
         ] {
-            let mut kb = KineticBlock::new(id).stress_impact(impact);
-            if cog != Cog::None {
-                kb = kb.cog(cog);
-            }
-            kb.register(r);
+            KineticBlock::new(id).stress_impact(impact).register(r);
             pb::wrench::allow(id);
+        }
+
+        // 1b. Cast moulds & casting sand (pour molten metal buckets -> cast unbored cannon parts!)
+        for mould in CAST_MOULDS {
+            let id = format!("createbigcannons:{mould}");
+            let key = r.block_key(&id);
+            r.block_part(key, CastMouldPart(mould));
         }
 
         // 2. Big Cannon Breeches (load shells/charges, ram, unload, fire!)

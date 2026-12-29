@@ -115,9 +115,54 @@ struct SmokeCloud {
     ticks: u32,
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct MountAim {
+    pub yaw_deg: f64,
+    pub pitch_deg: f64,
+}
+
 static LOADS: LazyLock<Mutex<HashMap<(String, [i32; 3]), BreechLoad>>> = LazyLock::new(Default::default);
+static MOUNTS: LazyLock<Mutex<HashMap<(String, [i32; 3]), MountAim>>> = LazyLock::new(Default::default);
 static PROJECTILES: LazyLock<Mutex<Vec<Projectile>>> = LazyLock::new(Default::default);
 static SMOKE_CLOUDS: LazyLock<Mutex<Vec<SmokeCloud>>> = LazyLock::new(Default::default);
+
+pub(crate) fn with_mount<R>(dim: &str, pos: [i32; 3], f: impl FnOnce(&mut MountAim) -> R) -> R {
+    let mut map = MOUNTS.lock().unwrap_or_else(|e| e.into_inner());
+    let entry = map.entry((dim.to_owned(), pos)).or_default();
+    f(entry)
+}
+
+pub(crate) fn find_mount_near(dim: &str, breech_pos: [i32; 3], facing: &str) -> Option<MountAim> {
+    let map = MOUNTS.lock().unwrap_or_else(|e| e.into_inner());
+    let d = dir_vec(facing);
+    // Check under breech and along up to 6 blocks of barrel (typical cannon mount is 1-2 blocks below barrel)
+    for step in -2..=6 {
+        for dy in -3..=0 {
+            let p = [breech_pos[0] + d[0] * step, breech_pos[1] + dy, breech_pos[2] + d[2] * step];
+            if let Some(&aim) = map.get(&(dim.to_owned(), p)) {
+                return Some(aim);
+            }
+        }
+    }
+    None
+}
+
+fn facing_base_yaw_deg(facing: &str) -> f64 {
+    match facing {
+        "south" => 0.0,
+        "west" => 90.0,
+        "north" => 180.0,
+        "east" => 270.0,
+        _ => 180.0,
+    }
+}
+
+fn aimed_dir(facing: &str, aim: MountAim) -> [f64; 3] {
+    let yaw = (facing_base_yaw_deg(facing) + aim.yaw_deg).to_radians();
+    let pitch = aim.pitch_deg.clamp(-30.0, 60.0).to_radians();
+    let cp = pitch.cos();
+    [-yaw.sin() * cp, pitch.sin(), yaw.cos() * cp]
+}
 
 pub(crate) fn with_load<R>(dim: &str, pos: [i32; 3], f: impl FnOnce(&mut BreechLoad) -> R) -> R {
     let mut map = LOADS.lock().unwrap_or_else(|e| e.into_inner());
@@ -176,6 +221,7 @@ pub(crate) fn trace_barrel(host: &dyn ServerHost, level: LevelRef, breech_pos: [
 }
 
 /// Launch a big cannon shell or autocannon round from `breech_pos`.
+/// Returns the active `MountAim` if fired from a motorized `cannon_mount`.
 pub(crate) fn fire(
     host: &mut dyn ServerHost,
     dim: &str,
@@ -184,8 +230,20 @@ pub(crate) fn fire(
     facing: &str,
     kind: ShellKind,
     charges: u32,
-) {
-    let (muzzle, dir, barrel_len) = trace_barrel(&*host, level, breech_pos, facing);
+) -> Option<MountAim> {
+    let (mut muzzle, mut dir, barrel_len) = trace_barrel(&*host, level, breech_pos, facing);
+    let mount_aim = find_mount_near(dim, breech_pos, facing);
+    if let Some(aim) = mount_aim {
+        dir = aimed_dir(facing, aim);
+        // Offset muzzle safely along aimed direction past the barrel
+        let pivot = [breech_pos[0] as f64 + 0.5, breech_pos[1] as f64 + 0.5, breech_pos[2] as f64 + 0.5];
+        let reach = (barrel_len as f64) + 1.1;
+        muzzle = [
+            pivot[0] + dir[0] * reach,
+            pivot[1] + dir[1] * reach,
+            pivot[2] + dir[2] * reach,
+        ];
+    }
     let speed = if kind.is_autocannon() {
         3.2 + (barrel_len.min(8) as f64) * 0.2
     } else {
@@ -238,6 +296,7 @@ pub(crate) fn fire(
         let _ = level.send_particles(host, &ParticleOptions::simple(fx.smoke), None, muzzle, [0.4; 3], 0.1, if kind.is_autocannon() { 6 } else { 24 });
         let _ = level.send_particles(host, &ParticleOptions::simple(fx.flame), None, muzzle, [0.25; 3], 0.08, if kind.is_autocannon() { 4 } else { 14 });
     }
+    mount_aim
 }
 
 fn crater(host: &mut dyn ServerHost, level: LevelRef, center: [f64; 3], radius: f64, dmg: f32) {
