@@ -27,5 +27,6 @@
   "default_state": {
     "facing": "north",
     "waterlogged": "false"
-  }
+  },
+  "item": false
 }

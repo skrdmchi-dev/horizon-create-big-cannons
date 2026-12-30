@@ -27,5 +27,6 @@
   "default_state": {
     "attached": "false",
     "facing": "north"
-  }
+  },
+  "item": false
 }

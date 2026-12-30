@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "build": {
+    "commit": "a397caeaceaf33013856fcc42e439022effa5edb",
+    "game": "26.4.1",
+    "date": "2026-12-28"
+  },
+  "package_format": 6,
+  "toolchain": {
+    "rust": "1.99.1"
+  },
+  "content_api": "0.2",
+  "surface": {
+    "hash": "69a0f45a6fc8640755b186ac8fa984d2",
+    "previous": "0ee5716f88bfaa425dfff7755b64244b5e99f17d",
+    "source": "identical"
+  },
+  "mixins": {
+    "rev": "4b21053b491513f3991272cca1898e39889de06c",
+    "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "assets": {
+    "api-aarch64-apple-darwin.tar.xz": {
+      "sha256": "ec5783d01b048218c9621f9a759877df90fcc24247864b8ad066e64d7e2bd4fd",
+      "size": 25178684,
+      "kind": "api",
+      "codec": "xz",
+      "target": "aarch64-apple-darwin",
+      "side": "client"
+    },
+    "api-source.tar.xz": {
+      "sha256": "66d2429e1c0f868313935ea331c8106044316211a614193b220df1c4171b2832",
+      "size": 2359620,
+      "kind": "api-source",
+      "codec": "xz"
+    },
+    "api-x86_64-apple-darwin.tar.xz": {
+      "sha256": "25128832d0318b925c3a619153ab0ffa5ce0cbadb152150f43b1bfad145baadc",
+      "size": 25367880,
+      "kind": "api",
+      "codec": "xz",
+      "target": "x86_64-apple-darwin",
+      "side": "client"
+    },
+    "api-x86_64-pc-windows-gnu-server.tar.xz": {
+      "sha256": "ad739631b9bfc67fbdfcda5ee7d1ddcc6633947aeebbcf3fbdeca2cbd852a15b",
+      "size": 28468980,
+      "kind": "api",
+      "codec": "xz",
+      "target": "x86_64-pc-windows-gnu",
+      "side": "server"
+    },
+    "api-x86_64-pc-windows-gnu.tar.xz": {
+      "sha256": "058e8f8545655e8e5f66aa673390dac29756c602982b616def8e6ddaf4c885b2",
+      "size": 28900188,
+      "kind": "api",
+      "codec": "xz",
+      "target": "x86_64-pc-windows-gnu",
+      "side": "client"
+    },
+    "api-x86_64-unknown-linux-gnu-server.tar.xz": {
+      "sha256": "2394cead8f1825f1c827220a842fda3ee95ba1280a5824e6a7888abd0c3ae37e",
+      "size": 28517700,
+      "kind": "api",
+      "codec": "xz",
+      "target": "x86_64-unknown-linux-gnu",
+      "side": "server"
+    },
+    "api-x86_64-unknown-linux-gnu.tar.xz": {
+      "sha256": "e75d944032af1ede44bc1395028336c6c687629717b0d1ee36dddc407e31440c",
+      "size": 28583536,
+      "kind": "api",
+      "codec": "xz",
+      "target": "x86_64-unknown-linux-gnu",
+      "side": "client"
+    },
+    "build-data.tar.xz": {
+      "sha256": "86b9790ce1ef543173b2f7e774be3afa3101d6bf2adec2ec1a165ec3c0a78e21",
+      "size": 2796900,
+      "kind": "build-data",
+      "codec": "xz"
+    },
+    "calls.json": {
+      "sha256": "aae30f8035f400e53e55331925fc527ccea892a0c6903305d8f8925eb9f3c723",
+      "size": 1248547,
+      "kind": "calls",
+      "codec": "none"
+    },
+    "engine-aarch64-apple-darwin.tar.xz": {
+      "sha256": "1fdb6a16df1f81ff956e48ff1adfe464921af65dc14b65cc9d763d2cc2ffd9ef",
+      "size": 180883048,
+      "kind": "engine",
+      "codec": "xz",
+      "target": "aarch64-apple-darwin",
+      "side": "client"
+    },
+    "engine-x86_64-apple-darwin.tar.xz": {
+      "sha256": "1ac9783e7729e2f0c38e712e56088f113c716c2e2db60c16c25684ff5717a910",
+      "size": 184166284,
+      "kind": "engine",
+      "codec": "xz",
+      "target": "x86_64-apple-darwin",
+      "side": "client"
+    },
+    "engine-x86_64-pc-windows-gnu-server.tar.xz": {
+      "sha256": "e31b870ea142e00a44d0255adf5b0773056574915b2bcb85e1154e24491fae4b",
+      "size": 198452028,
+      "kind": "engine",
+      "codec": "xz",
+      "target": "x86_64-pc-windows-gnu",
+      "side": "server"
+    },
+    "engine-x86_64-pc-windows-gnu.tar.xz": {
+      "sha256": "aa9fca4ce8384950b54a378b03b0040023daca8527ade040ad7d304baf646cc0",
+      "size": 212313304,
+      "kind": "engine",
+      "codec": "xz",
+      "target": "x86_64-pc-windows-gnu",
+      "side": "client"
+    },
+    "engine-x86_64-unknown-linux-gnu-server.tar.xz": {
+      "sha256": "b1db6d13e7b081a1e4a1b3af3a8baa4e4f639608cddd4b4d505d893fd196197c",
+      "size": 192426332,
+      "kind": "engine",
+      "codec": "xz",
+      "target": "x86_64-unknown-linux-gnu",
+      "side": "server"
+    },
+    "engine-x86_64-unknown-linux-gnu.tar.xz": {
+      "sha256": "24d02cf5a18fc1e031c6ac24b184c430190be35855bdb209bf606f2127d3ae65",
+      "size": 197988856,
+      "kind": "engine",
+      "codec": "xz",
+      "target": "x86_64-unknown-linux-gnu",
+      "side": "client"
+    },
+    "runtime-aarch64-apple-darwin.tar.xz": {
+      "sha256": "d65f75d64f5c9b1ca35f7494572619f712e4d2050c20e1d7aee88119301b03db",
+      "size": 65153908,
+      "kind": "runtime",
+      "codec": "xz",
+      "target": "aarch64-apple-darwin",
+      "side": "client"
+    },
+    "runtime-x86_64-apple-darwin.tar.xz": {
+      "sha256": "ab25a7459d233f379552c56ea9b73cba290c516fbe0de38875bdb4848c4b52e9",
+      "size": 71889320,
+      "kind": "runtime",
+      "codec": "xz",
+      "target": "x86_64-apple-darwin",
+      "side": "client"
+    },
+    "runtime-x86_64-pc-windows-gnu-server.tar.xz": {
+      "sha256": "5dbb0e859009cba08b785082c630d0082eaf46b487af4aa2a0a14cd13ea16210",
+      "size": 74109660,
+      "kind": "runtime",
+      "codec": "xz",
+      "target": "x86_64-pc-windows-gnu",
+      "side": "server"
+    },
+    "runtime-x86_64-pc-windows-gnu.tar.xz": {
+      "sha256": "add9458379a8235bf75210aadde63bbb9e1653fabf5c8382dfba36543bd54bbb",
+      "size": 77198572,
+      "kind": "runtime",
+      "codec": "xz",
+      "target": "x86_64-pc-windows-gnu",
+      "side": "client"
+    },
+    "runtime-x86_64-unknown-linux-gnu-server.tar.xz": {
+      "sha256": "6c876999c91956a84b95518d5f7c8d59ae3453eb799f1b31fbc21a8b2fc2eff7",
+      "size": 75783600,
+      "kind": "runtime",
+      "codec": "xz",
+      "target": "x86_64-unknown-linux-gnu",
+      "side": "server"
+    },
+    "runtime-x86_64-unknown-linux-gnu.tar.xz": {
+      "sha256": "e09f06b18220de284766e4b7a4ace2154de83eb4518c67d883dd1e30385bd737",
+      "size": 77721352,
+      "kind": "runtime",
+      "codec": "xz",
+      "target": "x86_64-unknown-linux-gnu",
+      "side": "client"
+    },
+    "surface.json": {
+      "sha256": "61fc6eb0cc56684afb9c1ad522ff0011c9e3d977efa5f14b13563cd45130c4f0",
+      "size": 9894731,
+      "kind": "surface",
+      "codec": "none"
+    }
+  },
+  "inputs": {
+    "routes": {
+      "api": {
+        "sdk": [
+          "runtime",
+          "api"
+        ]
+      },
+      "engine": {
+        "sdk": [
+          "runtime",
+          "api",
+          "engine"
+        ]
+      },
+      "package": {
+        "program": [
+          "horizon-ctl",
+          "horizon-prepare",
+          "horizon-server",
+          "horizon-wasm-std.wasm"
+        ],
+        "checkout": [
+          "exporters/manifest.json"
+        ]
+      },
+      "package-server": {
+        "program": [
+          "horizon-prepare",
+          "horizon-server",
+          "horizon-wasm-std.wasm"
+        ],
+        "checkout": [
+          "exporters/manifest.json"
+        ]
+      }
+    },
+    "how": {
+      "api": "the SDK release of the game's exact commit",
+      "engine": "the SDK release of the game's exact commit",
+      "exporters/manifest.json": "horizon-prepare compile-exporters --root CHECKOUT, then copy its server, client and manifest.json into CHECKOUT/exporters/",
+      "horizon-ctl": "cargo build PROFILE -p horizon-ctl --bin horizon-ctl",
+      "horizon-prepare": "cargo build PROFILE -p horizon-prepare",
+      "horizon-server": "cargo build PROFILE -p horizon-server",
+      "horizon-wasm-std.wasm": "cargo run --locked -p cargo-horizon-mod -- wasm-std PROGRAM_FOLDER/horizon-wasm-std.wasm",
+      "runtime": "the SDK release of the game's exact commit"
+    },
+    "members": {
+      "api": [
+        "native_mod_entry.rs.template",
+        "points.json",
+        "internals.json",
+        "loops.json",
+        "deps/@rmeta:mod_api",
+        "deps/@rmeta:mod_points"
+      ],
+      "runtime": [
+        "horizon-prebuilt.json",
+        "bin/@program:horizon-client",
+        "deps/@dylib:horizon_mod_host",
+        "deps/@dylib:horizon_mod_wasm",
+        "deps/@dylib:mod_api",
+        "deps/@dylib:mod_vocab",
+        "deps/@dylib:mod_points"
+      ]
+    }
+  }
+}

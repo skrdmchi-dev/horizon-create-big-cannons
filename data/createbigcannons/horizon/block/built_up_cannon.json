@@ -23,5 +23,6 @@
   },
   "default_state": {
     "facing": "north"
-  }
+  },
+  "item": false
 }

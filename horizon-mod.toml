@@ -1,6 +1,6 @@
 id = "createbigcannons"
 name = "Create Big Cannons"
-version = "0.1.1"
+version = "0.1.2"
 description = "Create Big Cannons port for Horizon, connecting to physblock API (MIT code/data, art from original Modrinth jar)"
 authors = ["rbasamoyai", "Cannoneers of Create", "Create Rustified"]
 license = "MIT"
